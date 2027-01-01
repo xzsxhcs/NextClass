@@ -11,7 +11,18 @@ object QuickEntryParser {
     private val duration = Regex("(半|\\d+)\\s*(小时|分钟)")
 
     fun parse(text: String, today: LocalDate = LocalDate.now()): QuickEntryResult? {
-        val input = text.trim()
+        return try {
+            parseChecked(text.trim(), today)
+        } catch (_: java.time.DateTimeException) {
+            null
+        } catch (_: NumberFormatException) {
+            null
+        } catch (_: ArithmeticException) {
+            null
+        }
+    }
+
+    private fun parseChecked(input: String, today: LocalDate): QuickEntryResult? {
         if (input.isEmpty()) return null
         val date = when {
             input.contains("后天") -> today.plusDays(2)
@@ -34,7 +45,7 @@ object QuickEntryParser {
         }.toList()
         val start = times.firstOrNull()
         val end = times.getOrNull(1) ?: start?.let { duration.find(input)?.let { d ->
-            val amount = if (d.groupValues[1] == "半") 30L else d.groupValues[1].toLong() * if (d.groupValues[2] == "小时") 60L else 1L
+            val amount = if (d.groupValues[1] == "半") 30L else Math.multiplyExact(d.groupValues[1].toLong(), if (d.groupValues[2] == "小时") 60L else 1L)
             it.plusMinutes(amount)
         } }
         val cleaned = input.replace(Regex("今天|明天|后天|\\d{4}[-年]\\d{1,2}[-月]\\d{1,2}日?|\\d{1,2}(?::\\d{2}|点(?:半|\\d{1,2})?)|(?:半|\\d+)\\s*(小时|分钟)"), " ")

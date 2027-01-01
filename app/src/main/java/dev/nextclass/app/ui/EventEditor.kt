@@ -116,7 +116,7 @@ data class Editing(val value:Event,val old:Slot?=null,val span:Span=Span.ONE)
                                 parsed.end?.let { end = it.toString() }
                                 quickEntry = ""
                                 quickError = null
-                            } else quickError = "没有识别出可用的日程，请写明标题和时间。"
+                            } else quickError = "无法识别日程，请检查日期、时间和时长。"
                         }, enabled = quickEntry.isNotBlank()) { Text("套用") }
                     },
                     shape = RoundedCornerShape(10.dp),

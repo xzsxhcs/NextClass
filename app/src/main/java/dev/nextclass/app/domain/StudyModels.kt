@@ -64,11 +64,18 @@ data class GradeTarget(
         require(weightRemainingPercent in 0.0..100.0)
     }
 
+    /** Uncapped points required. A value above 100 is unattainable. */
     fun requiredRemainingScore(): Double? {
         val current = currentScore ?: return null
         if (weightRemainingPercent == 0.0) return null
         return ((targetScore - current * (100.0 - weightRemainingPercent) / 100.0) /
-            (weightRemainingPercent / 100.0)).coerceIn(0.0, 100.0)
+            (weightRemainingPercent / 100.0)).coerceAtLeast(0.0)
+    }
+
+    fun isReachable(): Boolean? {
+        val score = currentScore ?: return null
+        val best = score * (100.0 - weightRemainingPercent) + 100.0 * weightRemainingPercent
+        return targetScore * 100.0 <= best + 1e-9
     }
 }
 
@@ -132,11 +139,12 @@ object StudyPlanner {
         val result = mutableListOf<StudyBlock>()
         var remaining = total
         for (window in windows) {
-            while (remaining > 0 && window.remainingMinutes(result.filter { it.date == window.date }) >= minutesPerBlock) {
-                val used = result.filter { it.date == window.date }.sumOf { it.minutes }
-                val end = window.end.minusMinutes(used.toLong())
+            val next = result.lastOrNull()?.takeIf { it.date == window.date }
+            var end = minOf(window.end, next?.start ?: window.end)
+            while (remaining > 0 && Duration.between(window.start, end).toMinutes() >= minutesPerBlock) {
                 val start = end.minusMinutes(minutesPerBlock.toLong())
                 result += StudyBlock(exam.courseId, window.date, start, end, "考试倒排复习", relevant.firstOrNull()?.id, exam.id)
+                end = start
                 remaining -= minutesPerBlock
                 if (result.size >= 60) return result.reversed()
             }
@@ -152,7 +160,6 @@ object StudyPlanner {
 data class AgendaSlot(val date: LocalDate, val start: LocalTime, val end: LocalTime, val label: String)
 data class FreeWindow(val date: LocalDate, val start: LocalTime, val end: LocalTime) {
     val minutes get() = Duration.between(start, end).toMinutes().toInt().coerceAtLeast(0)
-    fun remainingMinutes(used: List<StudyBlock>): Int = minutes - used.sumOf { it.minutes }
 }
 
 private data class TimedItem(val date: LocalDate, val start: LocalTime, val end: LocalTime, val label: String)

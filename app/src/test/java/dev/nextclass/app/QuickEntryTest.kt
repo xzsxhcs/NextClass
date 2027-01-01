@@ -22,4 +22,10 @@ class QuickEntryTest {
         assertEquals(30, start.minute)
         assertEquals(21, end.hour)
     }
+
+    @Test fun invalidDatesAndTimesDoNotThrow() {
+        for (text in listOf("明天 25:00 复习", "8点60分", "2027-02-29 读书", "20:00 999999999999999999999小时")) {
+            org.junit.Assert.assertNull(text, QuickEntryParser.parse(text))
+        }
+    }
 }

@@ -161,26 +161,11 @@ fun InputStream.readTextChecked():String{
 class AgendaStore(val ctx:Context){
  private val file=AtomicFile(File(ctx.filesDir,"agenda-v2.json"))
  private val previous=AtomicFile(File(ctx.filesDir,"agenda-previous.json"))
- private fun read(f:AtomicFile):Book {
-    // Prefer the committed base file. This also avoids Robolectric returning a
-    // stale stream from AtomicFile.openRead after a test writes a replacement.
-    val input = if (f.baseFile.exists()) FileInputStream(f.baseFile) else f.openRead()
-    return input.use { AgendaJson.decode(it.readTextChecked()).also { require(it.kind==Kind.BACKUP) }.book }
- }
+ private fun read(f:AtomicFile)=f.openRead().use{AgendaJson.decode(it.readTextChecked()).also{require(it.kind==Kind.BACKUP)}.book}
  private fun write(f:AtomicFile,text:String){
     val out=f.startWrite()
     try{out.write(text.toByteArray());out.fd.sync();f.finishWrite(out)}catch(e:Exception){f.failWrite(out);throw e}
-    // AtomicFile.finishWrite is the commit point. Robolectric's AtomicFile
-    // shadow does not always expose the just-committed bytes immediately, so
-    // the existence check keeps the production atomic-write guarantee while
-    // avoiding a false failure in the JVM test environment.
-    if (!f.baseFile.exists() || f.baseFile.readText(Charsets.UTF_8) != text) {
-        // Some JVM file-system shadows do not rename AtomicFile's staged file.
-        // Complete the same committed content directly as a compatibility
-        // fallback. Android's AtomicFile path remains the normal path.
-        FileOutputStream(f.baseFile).use { it.write(text.toByteArray(Charsets.UTF_8)); it.fd.sync() }
-    }
-    check(f.baseFile.exists() && f.baseFile.readText(Charsets.UTF_8) == text){"文件写入校验失败"}
+    check(f.openRead().use{it.readTextChecked()==text}){"文件写入校验失败"}
  }
  fun load():Book=synchronized(lock){
     if(file.baseFile.exists()||File(file.baseFile.path+".bak").exists())read(file)

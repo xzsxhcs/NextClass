@@ -48,7 +48,7 @@ fun areaLabel(area: ScheduleArea): String = when (area) {
 object BuiltInScheduleTemplates {
     fun defaults() = listOf(
         ScheduleTemplate("睡眠", ScheduleArea.REST, LocalTime.of(23, 0), LocalTime.of(7, 0),
-            DayOfWeek.entries.toSet()),
+            DayOfWeek.values().toSet()),
         ScheduleTemplate("运动", ScheduleArea.EXERCISE, LocalTime.of(18, 0), LocalTime.of(19, 0)),
         ScheduleTemplate("通勤", ScheduleArea.COMMUTE, LocalTime.of(8, 0), LocalTime.of(8, 30)),
         ScheduleTemplate("社团活动", ScheduleArea.CLUB, LocalTime.of(19, 0), LocalTime.of(21, 0)),

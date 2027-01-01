@@ -40,7 +40,7 @@ class WebTextTimetableImporter : TimetableImporter {
         val rows = normalized.lineSequence().map { it.trim() }.filter { it.count { c -> c == '\t' || c == '|' } >= 4 }
             .map { it.replace('|', ',').replace('\t', ',') }.toList()
         require(rows.isNotEmpty()) { "网页中没有识别到课表行" }
-        return csv.import(rows.joinToString("`n")).copy(source = "网页课表")
+        return csv.import(rows.joinToString("\n")).copy(source = "网页课表")
     }
 }
 
