@@ -58,6 +58,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.6")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
 }
 if (providers.gradleProperty("renderTests").isPresent) {
     android.sourceSets["test"].java.srcDir("src/renderTest/java")

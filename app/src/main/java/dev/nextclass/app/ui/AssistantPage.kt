@@ -173,7 +173,8 @@ private val frame=RoundedCornerShape(12.dp)
                 val cmds=listOf("规划这天" to "请规划 $day 的学习和休息，先查课表，如缺少目标请问我。",
                     "查找空闲" to "$day 有哪些空闲时段？","规划明天" to "请参考课表帮我规划明天的学习。",
                     "今天剩余时间" to "帮我安排今天剩余时间。","近期任务" to "近期有哪些未完成的待办快到期了？",
-                    "总结本周" to "总结本周安排，区分计划和实际记录。")
+                    "总结本周" to "总结本周安排，区分计划和实际记录。",
+                    "学习复盘" to "请做本周学习复盘，统计学习计划、实际记录、未完成任务和下周建议。")
                 cmds.forEach{(title,q)->SuggestionChip({send(q)},{Text(title,fontSize=13.sp)})}
             }
             if(!compact&&(focus||ai.days>1)){

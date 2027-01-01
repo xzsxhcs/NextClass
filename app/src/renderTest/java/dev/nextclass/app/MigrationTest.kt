@@ -47,4 +47,17 @@ class MigrationTest {
     assertEquals(migrated,AgendaStore(app).prior())
     assertEquals(before,file.readText())
  }
+
+ @Test fun interruptedWritePreservesCommittedAgenda(){
+    val app=RuntimeEnvironment.getApplication()
+    val store=AgendaStore(app)
+    val committed=Book(p=Pref(home=2,theme=2))
+    store.save(committed,null)
+    val file=File(app.filesDir,"agenda-v2.json")
+    // Simulate an interrupted replacement with a legacy AtomicFile backup.
+    assertTrue(file.renameTo(File(file.path+".bak")))
+    file.writeText("{")
+    assertEquals(committed,AgendaStore(app).load())
+    assertEquals(committed,AgendaJson.decode(file.readText()).book)
+ }
 }
